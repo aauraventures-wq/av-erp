@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAURA ERP</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for a Dark Theme and Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Dark Theme Colors
+                        'primary': '#5eead4',       // Teal/Cyan accent
+                        'primary-dark': '#0d9488',  // Deeper Teal for contrast
+                        'sidebar-bg': '#1f2937',    // Dark Gray (Slate 800)
+                        'content-bg': '#0f172a',    // Very Dark Blue/Slate (Slate 900)
+                        'text-light': '#f3f4f6',    // Near-white text
+                        'content-light': '#ffffff', // White background for Forms/Light content
+                        'text-dark': '#1f2937',     // Dark text for light content
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Use Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for dark theme professionalism */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(94, 234, 212, 0.4); /* Primary color with opacity */
+            border-radius: 4px;
+        }
+        .sidebar {
+            transition: width 0.3s ease-in-out;
+        }
+        /* Style for the active link (no icons, accent bar for professionalism) */
+        .nav-link.active {
+            background-color: #374151; /* Darker background for active link */
+            color: #5eead4; /* Primary accent color */
+            font-weight: 600;
+            border-left: 4px solid #5eead4; /* Accent bar on the left */
+            padding-left: 20px !important; /* Adjust padding due to border */
+        }
+        /* Style for non-active top-level links to align text */
+        .nav-link:not(.active) {
+            padding-left: 24px;
+        }
+        /* Specific padding adjustment for sub-nav links which are already indented */
+        .sub-nav-link:not(.active) {
+            padding-left: 8px;
+        }
+        .sub-nav-link.active {
+             padding-left: 4px !important; /* Adjust padding due to border and nested position */
+        }
+    </style>
+</head>
+<!-- Apply dark background and light text globally -->
+<body class="font-sans bg-content-bg min-h-screen text-text-light">
+
+    <!-- Overall Layout: Flex container -->
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Sidebar Navigation (Fixed) -->
+        <aside id="sidebar" class="sidebar w-64 lg:w-72 bg-sidebar-bg text-text-light flex-shrink-0 shadow-xl overflow-y-auto border-r border-gray-700">
+            <div class="p-6">
+                <!-- Title using primary accent color -->
+                <h1 class="text-3xl font-extrabold text-primary mb-8 tracking-tight">AAURA ERP</h1>
+                <nav class="space-y-2">
+                    <!-- Calculator (Default Page) -->
+                    <a href="#" data-page="calculator" class="nav-link flex items-center p-3 rounded-xl transition duration-150 ease-in-out hover:bg-gray-700" onclick="showPage(event, 'calculator')">
+                        Calculator
+                    </a>
+                    
+                    <!-- Purchase (Directly navigates to Form Entry) -->
+                    <div class="space-y-1">
+                        <button data-page-group="purchase" data-page="purchase" class="nav-link purchase-group-link w-full text-left flex justify-between items-center p-3 rounded-xl transition duration-150 ease-in-out hover:bg-gray-700" onclick="showPage(event, 'purchase')">
+                            <span>Purchase</span>
+                        </button>
+                    </div>
+
+                    <!-- DATA REPORTS (Direct Link for Purchase Data) -->
+                    <a href="https://docs.google.com/spreadsheets/d/1b8tbtfOAPRHO3MeuExsFVKLiD4F5tr3-gJZlnyfiARQ/edit?usp=sharing" target="_blank" class="nav-link flex items-center p-3 rounded-xl transition duration-150 ease-in-out hover:bg-gray-700">
+                        <span class="font-bold text-primary">Purchase Data</span>
+                    </a>
+
+                    <!-- UTILITIES Dropdown (Reinstated) -->
+                    <div class="space-y-1">
+                        <button data-page-group="utilities" class="nav-link utilities-group-link w-full text-left flex justify-between items-center p-3 rounded-xl transition duration-150 ease-in-out hover:bg-gray-700" onclick="toggleSubMenu(event, 'utilities-submenu', null)">
+                            <span>Utilities</span>
+                            <svg id="utilities-arrow" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="utilities-submenu" class="hidden pl-6 space-y-1">
+                            <!-- GST Portal -->
+                            <a href="https://services.gst.gov.in/services/login" target="_blank" data-group="utilities" class="nav-link sub-nav-link flex items-center p-2 rounded-lg transition duration-150 ease-in-out hover:bg-gray-600">
+                                GST Portal
+                            </a>
+                            <!-- Zoho Invoicing -->
+                            <a href="https://invoice.zoho.in/app/60055633837#/home/dashboard" target="_blank" data-group="utilities" class="nav-link sub-nav-link flex items-center p-2 rounded-lg transition duration-150 ease-in-out hover:bg-gray-600">
+                                Zoho Invoicing
+                            </a>
+                        </div>
+                    </div>
+                    
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="flex-1 overflow-y-auto bg-content-bg transition-colors duration-300">
+            <!-- Top Bar for responsiveness (Dark theme applied) -->
+            <header class="p-4 bg-gray-900 border-b border-gray-700 lg:hidden flex justify-between items-center shadow-sm">
+                <h2 class="text-xl font-semibold text-primary">AAURA ERP</h2>
+                <button id="menu-button" class="text-gray-400 hover:text-primary transition duration-150">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </header>
+
+            <!-- Page Content Container -->
+            <div id="content-container" class="p-6 md:p-8 lg:p-10 space-y-6">
+                
+                <!-- Page: Calculator (Active by default) -->
+                <section id="page-calculator" class="page-content transition-opacity duration-300">
+                    <h2 class="text-3xl font-bold text-text-light mb-6 border-b border-gray-700 pb-2">Calculator Suite</h2>
+                    
+                    <!-- Sub-Navigation Toggle (Replaced tabs with a dropdown/selector) -->
+                    <div class="flex items-center mb-6">
+                        <label for="calculator-selector" class="text-gray-400 mr-4 font-medium whitespace-nowrap">Select Calculator:</label>
+                        <select id="calculator-selector" 
+                                onchange="showCalcSubPage(this.value)"
+                                class="w-full max-w-sm p-2.5 rounded-lg bg-gray-700 border border-gray-600 text-text-light focus:ring-primary focus:border-primary appearance-none pr-8">
+                            <option value="normal">Normal Calculator</option>
+                            <option value="gst">GST Calculator</option>
+                            <option value="profit">Profit Calculator</option>
+                        </select>
+                    </div>
+
+                    <!-- Calculator Content Area -->
+                    <div id="calc-content">
+                        <!-- Sub-Page: Normal Calculator (Visible by default) -->
+                        <div id="sub-page-normal-calc" class="calc-sub-page bg-gray-800 p-6 rounded-xl shadow-xl border border-gray-700 transition duration-300">
+                            <h4 class="text-xl font-semibold mb-4 text-primary">Normal Calculator</h4>
+                            
+                            <!-- Normal Calculator UI -->
+                            <div class="max-w-xs mx-auto">
+                                <!-- Display -->
+                                <div class="mb-4 bg-gray-900 p-4 rounded-xl shadow-inner border border-gray-700">
+                                    <div id="calc-history" class="text-gray-500 text-sm h-4 text-right overflow-hidden whitespace-nowrap"></div>
+                                    <div id="calc-display" class="text-4xl text-primary font-light h-10 text-right overflow-hidden whitespace-nowrap">0</div>
+                                </div>
+                                
+                                <!-- Buttons Grid -->
+                                <div class="grid grid-cols-4 gap-3">
+                                    <!-- Row 1: Clear, Toggle Sign, Percent, Divide -->
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-600 text-text-light hover:bg-gray-500 col-span-1" data-value="clear">AC</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-600 text-text-light hover:bg-gray-500" data-value="neg">+/-</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-600 text-text-light hover:bg-gray-500" data-value="%">%</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-primary-dark text-white hover:bg-teal-700" data-value="/">÷</button>
+
+                                    <!-- Row 2: 7, 8, 9, Multiply -->
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value="7">7</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value="8">8</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value="9">9</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-primary-dark text-white hover:bg-teal-700" data-value="*">×</button>
+
+                                    <!-- Row 3: 4, 5, 6, Subtract -->
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value="4">4</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value="5">5</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value="6">6</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-primary-dark text-white hover:bg-teal-700" data-value="-">−</button>
+
+                                    <!-- Row 4: 1, 2, 3, Add -->
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value="1">1</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value="2">2</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value="3">3</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-primary-dark text-white hover:bg-teal-700" data-value="+">+</button>
+
+                                    <!-- Row 5: 0, Decimal, Equals -->
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600 col-span-2" data-value="0">0</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-gray-700 text-text-light hover:bg-gray-600" data-value=".">.</button>
+                                    <button class="rounded-xl font-semibold p-4 text-xl bg-primary text-content-bg hover:bg-teal-300" data-value="=">=</button>
+                                </div>
+                            </div>
+                            <!-- End Normal Calculator UI -->
+                        </div>
+
+                        <!-- Sub-Page: GST Calculator (Hidden by default) -->
+                        <div id="sub-page-gst-calc" class="calc-sub-page hidden bg-gray-800 p-6 rounded-xl shadow-xl border border-gray-700 transition duration-300">
+                            <h4 class="text-xl font-semibold mb-4 text-primary">GST Calculator</h4>
+                            <div class="max-w-md mx-auto space-y-6">
+
+                                <!-- Input Fields -->
+                                <div class="space-y-4">
+                                    <div>
+                                        <label for="gst-amount" class="block text-sm font-medium text-gray-300 mb-1">Amount</label>
+                                        <input id="gst-amount" type="number" min="0" step="0.01" placeholder="Enter amount per unit" value="100" 
+                                               class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-text-light focus:ring-primary focus:border-primary"
+                                               oninput="calculateGST()">
+                                    </div>
+                                    <div>
+                                        <label for="gst-quantity" class="block text-sm font-medium text-gray-300 mb-1">Quantity</label>
+                                        <input id="gst-quantity" type="number" min="1" step="1" placeholder="1" value="1" 
+                                               class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-text-light focus:ring-primary focus:border-primary"
+                                               oninput="calculateGST()">
+                                    </div>
+                                    <div>
+                                        <label for="gst-rate" class="block text-sm font-medium text-gray-300 mb-1">GST Rate (%)</label>
+                                        <input id="gst-rate" type="number" min="0.01" max="100" step="0.01" placeholder="e.g. 18" value="18" 
+                                               class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-text-light focus:ring-primary focus:border-primary"
+                                               oninput="calculateGST()">
+                                    </div>
+                                </div>
+
+                                <!-- Toggle (Exclusive / Inclusive) -->
+                                <div class="flex justify-center p-2 bg-gray-700 rounded-xl shadow-inner">
+                                    <button id="mode-exclusive" data-mode="exclusive" 
+                                            class="gst-mode-toggle w-1/2 p-2 rounded-lg text-sm font-semibold bg-primary-dark text-white hover:bg-teal-700 transition" 
+                                            onclick="setGSTMode('exclusive')">
+                                        Exclusive of GST
+                                    </button>
+                                    <button id="mode-inclusive" data-mode="inclusive" 
+                                            class="gst-mode-toggle w-1/2 p-2 rounded-lg text-sm font-semibold text-gray-300 hover:bg-gray-600 transition" 
+                                            onclick="setGSTMode('inclusive')">
+                                        Inclusive of GST
+                                    </button>
+                                </div>
+
+                                <!-- Results Display -->
+                                <div class="bg-gray-900 p-6 rounded-xl shadow-2xl border-t-4 border-primary">
+                                    <h5 id="result-title" class="text-xl font-bold text-center text-primary mb-4">Exclusive of GST Result</h5>
+                                    
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between items-center text-lg">
+                                            <span class="text-gray-400">Total Net Amount:</span>
+                                            <span id="result-net-amount" class="font-semibold text-teal-400">₹0.00</span>
+                                        </div>
+                                        <div class="flex justify-between items-center text-lg">
+                                            <span class="text-gray-400">Total GST Amount:</span>
+                                            <span id="result-gst-amount" class="font-semibold text-teal-400">₹0.00</span>
+                                        </div>
+                                        <div class="flex justify-between items-center text-xl font-bold border-t border-gray-700 pt-3 mt-3">
+                                            <span class="text-text-light">Total Amount:</span>
+                                            <span id="result-total-amount" class="text-primary">₹0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sub-Page: Profit Calculator (Hidden by default) -->
+                        <div id="sub-page-profit-calc" class="calc-sub-page hidden bg-gray-800 p-6 rounded-xl shadow-xl border border-gray-700 transition duration-300">
+                            <h4 class="text-xl font-semibold mb-4 text-primary">Profit & Selling Price Calculator (Multi-Item)</h4>
+                            <div class="max-w-4xl mx-auto space-y-6">
+
+                                <!-- Add New Product Form -->
+                                <div id="profit-add-form" class="bg-gray-700 p-6 rounded-xl shadow-lg border border-gray-600">
+                                    <h5 class="text-lg font-bold text-text-light mb-4 border-b border-gray-600 pb-2">Add New Product</h5>
+                                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                                        <div class="md:col-span-1">
+                                            <label for="profit-product-name" class="block text-xs font-medium text-gray-400 mb-1">Product Name</label>
+                                            <input id="profit-product-name" type="text" placeholder="Name" required 
+                                                   class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 text-text-light focus:ring-primary focus:border-primary">
+                                        </div>
+                                        <div class="md:col-span-1">
+                                            <label for="profit-base-price" class="block text-xs font-medium text-gray-400 mb-1">Base Price (Cost)</label>
+                                            <input id="profit-base-price" type="number" min="0" step="0.01" placeholder="Price" value="100" required
+                                                   class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 text-text-light focus:ring-primary focus:border-primary">
+                                        </div>
+                                        <div class="md:col-span-1">
+                                            <label for="profit-rate" class="block text-xs font-medium text-gray-400 mb-1">Profit (%)</label>
+                                            <input id="profit-rate" type="number" min="0" max="1000" step="0.01" placeholder="Profit %" value="20" required
+                                                   class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 text-text-light focus:ring-primary focus:border-primary">
+                                        </div>
+                                        <div class="md:col-span-1">
+                                            <label for="profit-gst-rate" class="block text-xs font-medium text-gray-400 mb-1">GST (%)</label>
+                                            <input id="profit-gst-rate" type="number" min="0" max="100" step="0.01" placeholder="GST" value="18" required
+                                                   class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 text-text-light focus:ring-primary focus:border-primary">
+                                        </div>
+                                        <div class="md:col-span-1">
+                                            <label for="profit-quantity" class="block text-xs font-medium text-gray-400 mb-1">Quantity</label>
+                                            <input id="profit-quantity" type="number" min="1" step="1" placeholder="Qty" value="1" required
+                                                   class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 text-text-light focus:ring-primary focus:border-primary">
+                                        </div>
+                                    </div>
+                                    <button class="w-full mt-4 p-3 rounded-lg bg-primary text-content-bg font-bold hover:bg-teal-300 transition shadow-md shadow-primary-dark" onclick="addProduct()">
+                                        Add Product & Calculate
+                                    </button>
+                                </div>
+
+                                <!-- Product List -->
+                                <div class="bg-gray-800 p-6 rounded-xl shadow-xl border border-gray-700">
+                                    <h5 class="text-xl font-bold text-text-light mb-4 border-b border-gray-700 pb-2">Product List</h5>
+                                    <div id="profit-product-list" class="space-y-4">
+                                        <!-- Products will be dynamically inserted here -->
+                                        <p class="text-center text-gray-400 py-4">No active tasks. Add one to get started!</p>
+                                    </div>
+                                </div>
+
+                                <!-- Overall Summary -->
+                                <div class="bg-gray-900 p-6 rounded-xl shadow-2xl border-t-4 border-primary">
+                                    <h5 class="text-xl font-bold text-center text-primary mb-4">Overall Calculation Summary</h5>
+                                    
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                                        <div>
+                                            <span class="text-sm font-medium text-gray-400 block">Total Cost Price:</span>
+                                            <span id="overall-total-base-price" class="text-xl font-bold text-teal-400 mt-1 block">₹0.00</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-sm font-medium text-gray-400 block">Total Quantity:</span>
+                                            <span id="overall-total-quantity" class="text-xl font-bold text-teal-400 mt-1 block">0</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-sm font-medium text-gray-400 block">Total Profit:</span>
+                                            <span id="overall-total-profit" class="text-xl font-bold text-green-400 mt-1 block">₹0.00</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-sm font-medium text-gray-400 block">Gross Sales Value:</span>
+                                            <span id="overall-total-selling-gross" class="text-2xl font-extrabold text-primary mt-1 block">₹0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Page: Purchase (CLEANED) -->
+                <section id="page-purchase" class="page-content hidden transition-opacity duration-300">
+                    <!-- Title and header adjusted for dark theme -->
+                    <h2 class="text-3xl font-bold text-text-light mb-6 border-b border-gray-700 pb-2">Purchase Order Request</h2>
+                    
+                    <!-- Content area adjusted for dark theme -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-xl border border-gray-700 text-text-light">
+                        <p class="text-lg text-primary mb-4">New Purchase Request Form</p>
+
+                        <!-- Google Form Embed Container (iframe border still dark/gray to match ERP) -->
+                        <div class="relative w-full overflow-hidden rounded-xl border border-gray-600 shadow-2xl" style="height: 1750px;">
+                            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScc7eP9jPkKVOZDmLasUamrUJqu_Ll9jiB8xDRyrzawDpeAnw/viewform?embedded=true" 
+                                    class="w-full h-full" 
+                                    frameborder="0" 
+                                    marginheight="0" 
+                                    marginwidth="0">
+                                Loading…
+                            </iframe>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript for Page Switching, Responsiveness, and Calculator Logic -->
+    <script>
+        // --- Shared Utility Functions ---
+        function formatCurrency(amount) {
+            // Use toLocaleString for standard number formatting, fixed to 2 decimals
+            return '₹' + parseFloat(amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        
+        // --- Global Task Management State (Placeholder, since Task Manager UI is removed) ---
+        let tasks = []; // Keeping array for compatibility with calculator/dashboard (though unused)
+
+        function getPriorityColor(priority) {
+            switch (priority) {
+                case 'High': return 'text-red-400 bg-red-900/50 border-red-700';
+                case 'Medium': return 'text-yellow-400 bg-yellow-900/50 border-yellow-700';
+                case 'Low': return 'text-green-400 bg-green-900/50 border-green-700';
+                default: return 'text-gray-400 bg-gray-700/50 border-gray-600';
+            }
+        }
+        
+        // --- Task Manager Logic (Disabled) ---
+        function addTask() { /* No longer needed */ }
+        function toggleTaskCompletion(taskId) { /* No longer needed */ }
+        function deleteTask(taskId) { /* No longer needed */ }
+        function renderTasks() { /* No longer needed */ }
+
+        // --- Dashboard Task Logic (Cleaned up) ---
+        function renderDashboardTasks() {
+            const listEl = document.getElementById('dashboard-task-list');
+            if (!listEl) return;
+            // Since Task Manager is removed, dashboard content is static placeholder
+            listEl.innerHTML = '<p class="text-center text-gray-400 py-4">Task Manager has been removed. Dashboard section is now empty.</p>';
+            const countEl = document.getElementById('dashboard-task-count');
+            if (countEl) countEl.innerText = '0';
+        }
+
+
+        // --- Normal Calculator Logic ---
+        class NormalCalculator {
+            constructor(displayElement, historyElement) {
+                this.display = displayElement;
+                this.history = historyElement;
+                this.clear();
+            }
+            clear() {
+                this.currentOperand = '0';
+                this.previousOperand = '';
+                this.operation = undefined;
+                this.history.innerText = '';
+                this.updateDisplay();
+            }
+
+            delete() {
+                this.currentOperand = this.currentOperand.toString().slice(0, -1);
+                if (this.currentOperand === '') this.currentOperand = '0';
+                this.updateDisplay();
+            }
+
+            appendNumber(number) {
+                if (number === '.' && this.currentOperand.includes('.')) return;
+                if (this.currentOperand === '0' && number !== '.') {
+                    this.currentOperand = number.toString();
+                } else {
+                    this.currentOperand = this.currentOperand.toString() + number.toString();
+                }
+                this.updateDisplay();
+            }
+
+            chooseOperation(operation) {
+                if (this.currentOperand === '') return;
+                if (this.previousOperand !== '') {
+                    this.compute();
+                }
+                this.operation = operation;
+                this.previousOperand = this.currentOperand;
+                this.currentOperand = '';
+                this.history.innerText = this.previousOperand + ' ' + this.getDisplayOperation(this.operation);
+            }
+
+            compute() {
+                let computation;
+                const prev = parseFloat(this.previousOperand);
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(prev) || isNaN(current)) return;
+
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '*':
+                        computation = prev * current;
+                        break;
+                    case '/':
+                        computation = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+                this.history.innerText += ' ' + this.currentOperand + ' =';
+                this.currentOperand = computation.toPrecision(10).replace(/\.?0+$/, ''); // Clean up trailing zeros
+                this.operation = undefined;
+                this.previousOperand = '';
+            }
+
+            toggleSign() {
+                this.currentOperand = (parseFloat(this.currentOperand) * -1).toString();
+            }
+
+            calculatePercentage() {
+                 const current = parseFloat(this.currentOperand);
+                 if (isNaN(current)) return;
+                 this.currentOperand = (current / 100).toString();
+            }
+
+            getDisplayNumber(number) {
+                const stringNumber = number.toString();
+                const integerDigits = parseFloat(stringNumber.split('.')[0]);
+                const decimalDigits = stringNumber.split('.')[1];
+                let integerDisplay;
+                if (isNaN(integerDigits)) {
+                    integerDisplay = '';
+                } else {
+                    integerDisplay = integerDigits.toLocaleString('en', { maximumFractionDigits: 0 });
+                }
+                if (decimalDigits != null) {
+                    return `${integerDisplay}.${decimalDigits}`;
+                } else {
+                    return integerDisplay;
+                }
+            }
+
+            getDisplayOperation(operation) {
+                switch (operation) {
+                    case '/': return '÷';
+                    case '*': return '×';
+                    case '-': return '−';
+                    case '+': return '+';
+                    default: return operation;
+                }
+            }
+
+            updateDisplay() {
+                this.display.innerText = this.getDisplayNumber(this.currentOperand);
+            }
+        }
+        
+        // --- GST Calculator Logic ---
+        let currentGSTMode = 'exclusive';
+
+        function setGSTMode(mode) {
+            currentGSTMode = mode;
+            const exclusiveBtn = document.getElementById('mode-exclusive');
+            const inclusiveBtn = document.getElementById('mode-inclusive');
+            const resultTitle = document.getElementById('result-title');
+            
+            // Reset button styles
+            exclusiveBtn.classList.remove('bg-primary-dark', 'text-white');
+            exclusiveBtn.classList.add('text-gray-300', 'hover:bg-gray-600');
+            inclusiveBtn.classList.remove('bg-primary-dark', 'text-white');
+            inclusiveBtn.classList.add('text-gray-300', 'hover:bg-gray-600');
+
+            // Apply active style
+            if (mode === 'exclusive') {
+                exclusiveBtn.classList.add('bg-primary-dark', 'text-white');
+                exclusiveBtn.classList.remove('text-gray-300', 'hover:bg-gray-600');
+                resultTitle.innerText = 'Exclusive of GST Result';
+            } else {
+                inclusiveBtn.classList.add('bg-primary-dark', 'text-white');
+                inclusiveBtn.classList.remove('text-gray-300', 'hover:bg-gray-600');
+                resultTitle.innerText = 'Inclusive of GST Result';
+            }
+
+            calculateGST();
+        }
+
+        function calculateGST() {
+            const amountEl = document.getElementById('gst-amount');
+            const quantityEl = document.getElementById('gst-quantity');
+            const rateEl = document.getElementById('gst-rate');
+            
+            const displayNet = document.getElementById('result-net-amount');
+            const displayGST = document.getElementById('result-gst-amount');
+            const displayTotal = document.getElementById('result-total-amount');
+
+            const amountPerUnit = parseFloat(amountEl.value) || 0;
+            const quantity = parseInt(quantityEl.value) || 1;
+            const rate = parseFloat(rateEl.value) || 0;
+
+            let netAmount = 0, gstAmount = 0, totalAmount = 0;
+            
+            if (amountPerUnit <= 0 || quantity <= 0) { 
+                // Reset display if inputs are invalid or zero
+                displayNet.innerText = formatCurrency(0);
+                displayGST.innerText = formatCurrency(0);
+                displayTotal.innerText = formatCurrency(0);
+                return;
+            }
+            
+            // Calculate base amount (unit amount * quantity)
+            const baseAmount = amountPerUnit * quantity;
+            const gstFactor = rate / 100;
+
+            if (currentGSTMode === 'exclusive') {
+                // Base Amount is Net Amount (Exclusive)
+                netAmount = baseAmount;
+                gstAmount = netAmount * gstFactor;
+                totalAmount = netAmount + gstAmount;
+                
+            } else {
+                // Base Amount is Total Amount (Inclusive)
+                totalAmount = baseAmount;
+                // Formula to reverse calculate net amount from total: Net = Total / (1 + Rate/100)
+                netAmount = totalAmount / (1 + gstFactor);
+                gstAmount = totalAmount - netAmount;
+            }
+
+            // Update Display
+            displayNet.innerText = formatCurrency(netAmount);
+            displayGST.innerText = formatCurrency(gstAmount);
+            displayTotal.innerText = formatCurrency(totalAmount);
+        }
+
+        // --- Profit Calculator Logic (Multi-Product) ---
+        let profitProducts = []; // Array to store all products
+
+        function calculateSingleProductDetails(name, basePricePerUnit, profitRate, gstRate, quantity) {
+            
+            // 1. Calculate Base Totals (Cost)
+            const totalBasePrice = basePricePerUnit * quantity;
+
+            // 2. Calculate Profit
+            const profitFactor = profitRate / 100;
+            const totalProfit = totalBasePrice * profitFactor;
+
+            // 3. Calculate Selling Price (Net of GST)
+            const totalSellingPriceNet = totalBasePrice + totalProfit;
+
+            // 4. Calculate GST
+            const gstFactor = gstRate / 100;
+            const totalGSTAmount = totalSellingPriceNet * gstFactor;
+
+            // 5. Calculate Final Selling Price (Gross)
+            const totalSellingPriceGross = totalSellingPriceNet + totalGSTAmount;
+
+            return {
+                name,
+                basePricePerUnit,
+                profitRate,
+                gstRate,
+                quantity,
+                totalBasePrice,
+                totalProfit,
+                totalSellingPriceNet,
+                totalGSTAmount,
+                totalSellingPriceGross
+            };
+        }
+
+        function addProduct() {
+            const nameEl = document.getElementById('profit-product-name');
+            const priceEl = document.getElementById('profit-base-price');
+            const profitRateEl = document.getElementById('profit-rate');
+            const gstRateEl = document.getElementById('profit-gst-rate');
+            const quantityEl = document.getElementById('profit-quantity');
+            
+            const name = nameEl.value.trim();
+            const basePricePerUnit = parseFloat(priceEl.value) || 0;
+            const profitRate = parseFloat(profitRateEl.value) || 0;
+            const gstRate = parseFloat(gstRateEl.value) || 0;
+            const quantity = parseInt(quantityEl.value) || 0;
+
+            if (!name || basePricePerUnit <= 0 || quantity <= 0) {
+                console.error("Validation Error: Please enter a valid product name, base price, and quantity (> 0).");
+                return;
+            }
+            
+            const newProduct = calculateSingleProductDetails(
+                name,
+                basePricePerUnit,
+                profitRate,
+                gstRate,
+                quantity
+            );
+
+            profitProducts.push(newProduct);
+
+            // Reset input fields (except for rates, which often stay the same)
+            nameEl.value = '';
+            priceEl.value = '100'; 
+            quantityEl.value = '1';  
+            
+            renderProfitProducts();
+        }
+
+        function deleteProduct(index) {
+            if (index >= 0 && index < profitProducts.length) {
+                profitProducts.splice(index, 1);
+                renderProfitProducts();
+            }
+        }
+
+        function renderProfitProducts() {
+            const listEl = document.getElementById('profit-product-list');
+            
+            if (profitProducts.length === 0) {
+                listEl.innerHTML = '<p class="text-center text-gray-400 py-4">No active products. Add one to get started!</p>';
+            } else {
+                let html = '';
+                profitProducts.forEach((product, index) => {
+                    html += `
+                        <div class="bg-gray-700 p-4 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center border border-gray-600 shadow-lg">
+                            <div class="flex-1 min-w-0 mb-3 md:mb-0">
+                                <p class="text-lg font-bold text-text-light truncate">${product.name}</p>
+                                <p class="text-xs text-gray-400">Qty: ${product.quantity} | Cost: ${formatCurrency(product.basePricePerUnit)} @ ${product.profitRate}% Profit | GST: ${product.gstRate}%</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm w-full md:w-auto md:min-w-[400px] md:flex-shrink-0 md:mr-4">
+                                <div class="text-left">
+                                    <span class="text-gray-400">Profit:</span>
+                                    <span class="font-semibold text-green-400 block">${formatCurrency(product.totalProfit)}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-gray-400">Gross Sale:</span>
+                                    <span class="font-bold text-primary block">${formatCurrency(product.totalSellingPriceGross)}</span>
+                                </div>
+                            </div>
+                            <button onclick="deleteProduct(${index})" class="w-full md:w-auto p-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition mt-3 md:mt-0 md:ml-4 flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    `;
+                });
+                listEl.innerHTML = html;
+            }
+            
+            calculateOverallProfit();
+        }
+
+        function calculateOverallProfit() {
+            let overallBasePrice = 0;
+            let overallProfit = 0;
+            let overallQuantity = 0;
+            let overallGrossSelling = 0;
+
+            profitProducts.forEach(product => {
+                overallBasePrice += product.totalBasePrice;
+                overallProfit += product.totalProfit;
+                overallQuantity += product.quantity;
+                overallGrossSelling += product.totalSellingPriceGross;
+            });
+            
+            // Update Overall Summary Display
+            document.getElementById('overall-total-base-price').innerText = formatCurrency(overallBasePrice);
+            document.getElementById('overall-total-quantity').innerText = overallQuantity.toString();
+            document.getElementById('overall-total-profit').innerText = formatCurrency(overallProfit);
+            document.getElementById('overall-total-selling-gross').innerText = formatCurrency(overallGrossSelling);
+        }
+
+        // --- Submenu Toggle Logic ---
+        function toggleSubMenu(event, submenuId, defaultPageId) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault(); 
+            }
+            
+            const submenu = document.getElementById(submenuId);
+            const arrow = document.getElementById(submenuId.replace('-submenu', '-arrow'));
+            const groupLink = event.currentTarget;
+            
+            // 1. Check if the submenu exists before toggling visibility
+            if (!submenu) return;
+            
+            // Use toggle to expand/collapse
+            const isVisible = submenu.classList.toggle('hidden');
+            
+            // Handle arrow rotation
+            if (arrow) {
+                if (!isVisible) {
+                    arrow.classList.add('rotate-180');
+                } else {
+                    arrow.classList.remove('rotate-180');
+                }
+            }
+            
+            // Remove 'active' class from all links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Re-add 'active' class to the group link if it's open
+            if (!isVisible) {
+                groupLink.classList.add('active');
+            }
+        }
+        
+        // --- Initialization and Event Handling ---
+        
+        let calculator; 
+        const lightPageIds = []; 
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const displayElement = document.getElementById('calc-display');
+            const historyElement = document.getElementById('calc-history');
+            
+            if (displayElement && historyElement) {
+                calculator = new NormalCalculator(displayElement, historyElement);
+            
+                document.querySelectorAll('#sub-page-normal-calc button').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const value = button.dataset.value;
+                        if (document.getElementById('sub-page-normal-calc').classList.contains('hidden')) return;
+                        if (!calculator) return; 
+
+                        if (parseFloat(value) >= 0 || value === '.') {
+                            calculator.appendNumber(value);
+                        } else if (['+', '-', '*', '/'].includes(value)) {
+                            calculator.chooseOperation(value);
+                        } else if (value === '=') {
+                            calculator.compute();
+                            calculator.updateDisplay();
+                        } else if (value === 'clear') {
+                            calculator.clear();
+                        } else if (value === 'neg') {
+                            calculator.toggleSign();
+                            calculator.updateDisplay();
+                        } else if (value === '%') {
+                            calculator.calculatePercentage();
+                            calculator.updateDisplay();
+                        }
+                    });
+                });
+            }
+            
+            const gstCalcEl = document.getElementById('sub-page-gst-calc');
+            if (gstCalcEl) {
+                setGSTMode('exclusive');
+            }
+            
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth < 1024) {
+                sidebar.classList.add('hidden', 'absolute', 'z-50', 'h-full');
+            } else {
+                sidebar.classList.remove('hidden', 'absolute', 'z-50', 'h-full');
+            }
+
+            const calcSelector = document.getElementById('calculator-selector');
+            if (calcSelector) {
+                calcSelector.value = 'normal';
+            }
+            
+            // Set Calculator as active page on load
+            const calcLink = document.querySelector('.nav-link[data-page="calculator"]');
+            if (calcLink) {
+                 showPage(calcLink, 'calculator');
+            }
+        });
+
+        // --- Main Page Switching Logic ---
+        function showPage(event, pageId) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault(); 
+            }
+            const clickedLink = event.currentTarget || event; 
+
+            // 1. Hide all page content sections
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('opacity-100');
+            });
+
+            // 2. Remove 'active' class from all links/buttons
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // 3. Collapse all submenus
+            document.querySelectorAll('[data-page-group]').forEach(groupLink => {
+                const group = groupLink.dataset.pageGroup;
+                const submenu = document.getElementById(`${group}-submenu`);
+                const arrow = document.getElementById(`${group}-arrow`);
+                
+                // SAFETLY check if submenu/arrow exist before accessing classList
+                if (submenu && arrow && clickedLink.dataset.group !== group) {
+                    submenu.classList.add('hidden');
+                    arrow.classList.remove('rotate-180');
+                }
+            });
+
+            // 4. Handle Theme Switching (All pages are dark now)
+            const mainContent = document.getElementById('main-content');
+            mainContent.classList.add('bg-content-bg', 'text-text-light'); 
+            mainContent.classList.remove('bg-content-light', 'text-text-dark'); 
+
+
+            // 5. Show the requested page content with fade-in effect
+            const activePage = document.getElementById('page-' + pageId);
+            if (activePage) {
+                activePage.classList.remove('hidden');
+                setTimeout(() => {
+                    activePage.classList.add('opacity-100');
+                }, 10);
+                // Scroll to top of content area on page change
+                document.getElementById('main-content').scrollTop = 0;
+            }
+
+            // 6. Add 'active' class to the clicked link
+            clickedLink.classList.add('active');
+            
+            // 7. Handle Group Activation (for sub-links)
+            const group = clickedLink.dataset.group;
+            if (group) {
+                const groupLink = document.querySelector(`[data-page-group="${group}"]`);
+                if (groupLink) {
+                    groupLink.classList.add('active');
+                    const submenu = document.getElementById(`${group}-submenu`);
+                    const arrow = document.getElementById(`${group}-arrow`);
+                    if (submenu && arrow) {
+                        submenu.classList.remove('hidden');
+                        arrow.classList.add('rotate-180');
+                    }
+                }
+            }
+
+            // 8. If navigating to calculator, ensure the 'normal' sub-page is active
+            if (pageId === 'calculator') {
+                const calcSelector = document.getElementById('calculator-selector');
+                if (calcSelector) {
+                    calcSelector.value = 'normal';
+                }
+                showCalcSubPage('normal');
+            }
+
+            // 9. On mobile, hide the sidebar after selection
+            if (window.innerWidth < 1024) { 
+                toggleSidebar(false);
+            }
+        }
+
+        // --- Calculator Sub-Page Switching Logic ---
+        function showCalcSubPage(calcType) {
+            document.querySelectorAll('.calc-sub-page').forEach(subPage => {
+                subPage.classList.add('hidden');
+            });
+
+            const targetSubPage = document.getElementById('sub-page-' + calcType + '-calc');
+            if (targetSubPage) {
+                targetSubPage.classList.remove('hidden');
+            }
+            
+            if (calcType === 'gst') {
+                if (!currentGSTMode) setGSTMode('exclusive'); 
+                calculateGST();
+            } else if (calcType === 'profit') {
+                renderProfitProducts(); 
+            }
+        }
+        
+        // --- Mobile Menu Toggle Logic ---
+        const sidebar = document.getElementById('sidebar');
+        const menuButton = document.getElementById('menu-button');
+
+        function toggleSidebar(isVisible) {
+            if (typeof isVisible === 'undefined') {
+                sidebar.classList.toggle('hidden');
+                sidebar.classList.toggle('absolute');
+                sidebar.classList.toggle('z-50');
+                sidebar.classList.toggle('h-full');
+            } else if (!isVisible) {
+                if (window.innerWidth < 1024) {
+                    sidebar.classList.add('hidden');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (menuButton) {
+                menuButton.addEventListener('click', () => {
+                    toggleSidebar();
+                });
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                sidebar.classList.remove('hidden', 'absolute', 'z-50', 'h-full');
+            } else {
+                 if (!sidebar.classList.contains('hidden')) {
+                    toggleSidebar(false);
+                 }
+            }
+        });
+    </script>
+</body>
+</html>
